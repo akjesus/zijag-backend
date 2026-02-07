@@ -11,7 +11,7 @@ const getFinancialReport = async (req, res) => {
 	const end = new Date(endDate);
 	end.setHours(23, 59, 59, 999);
     if(reportType === 'summary') {
-        const income = await Income.aggregate([
+    const income = await Income.aggregate([
       { $match: { createdAt: { $gte: start, $lte: end } } },
       { $group: { _id: null, totalIncome: { $sum: '$amount' } } }   
     ]);
@@ -24,10 +24,11 @@ const getFinancialReport = async (req, res) => {
       { $unwind: '$items' },
       { $group: { _id: null, totalAmount: { $sum: '$totalAmount' } } }
     ]);
-    const totalIncome = income[0]?.totalIncome || 0 + totalSales[0]?.totalAmount || 0;
+  
     const totalExpenses = expenses[0]?.totalExpenses || 0;
-    const netProfit = totalIncome - totalExpenses;
-    res.status(200).json({ type: 'Financial Report', totalIncome, totalExpenses, netProfit, date: new Date() });
+    const totalIncome = income[0]?.totalIncome || 0;
+    const netProfit = (totalIncome + totalSales[0]?.totalAmount || 0) - totalExpenses;
+    res.status(200).json({ type: 'Summary Financial Report', totalExpenses, totalIncome, totalSales: totalSales[0].totalAmount, netProfit, startDate, endDate, });
     }
 
     else {
