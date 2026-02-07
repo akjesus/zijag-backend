@@ -8,26 +8,30 @@ const addSale = async (req, res) => {
     if (!Array.isArray(items) || items.length === 0) {
       return res.status(400).json({ message: 'Items must be a non-empty array' });
     }
+
+    // Check inventory for each item
+    for (const item of items) {
+      const inventoryItem = await Inventory.findById(item.id);
+      if (!inventoryItem || inventoryItem.quantity < item.quantity) {
+        return res.status(400).json({ message: `Not enough inventory for product: ${item.product}` });
+      }
+    }
+
     const totalAmount = items.reduce((sum, item) => sum + item.quantity * item.price, 0);
     const userId = req.userId;
     const sale = new Sales({ items, totalAmount, userId });
     const newSale = await sale.save();
-    //reduce inventory quantities
+
+    // Reduce inventory quantities
     for (const item of items) {
       const inventoryItem = await Inventory.findById(item.id);
-      if (inventoryItem) {
-        if (inventoryItem.quantity < item.quantity) {
-          return res.status(400).json({ message: `Not enough inventory for product: ${item.product}` });
-        }   
-        inventoryItem.quantity -= item.quantity;
-        await inventoryItem.save();
-      } else {
-        console.warn(`Inventory item not found for product: ${item.product}`);
-      } 
+      inventoryItem.quantity -= item.quantity;
+      await inventoryItem.save();
     }
+
     res.status(201).json({ message: 'Sale added successfully', sale: newSale });
   } catch (error) {
-    console.log(error)
+    console.log(error);
     res.status(500).json({ message: 'Failed to add sale', error: error.message });
   }
 };

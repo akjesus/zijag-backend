@@ -10,6 +10,7 @@ import inventoryRoutes from './routes/inventory.js'
 import expensesRoutes from './routes/expenses.js'
 import incomeRoutes from './routes/income.js'
 import reportRoutes from './routes/report.js'
+import dashboardRoutes from './routes/dasbhoard.js'
 
 dotenv.config({path: './.env'})
 
@@ -29,13 +30,14 @@ app.use('/api/inventory', inventoryRoutes);
 app.use('/api/expenses', expensesRoutes);
 app.use('/api/income', incomeRoutes);
 app.use('/api/reports', reportRoutes);
+app.use('/api/dashboard', dashboardRoutes);
 app.get("/", (req, res) => {
     res.json({ message: "Zijag App Backend is Running!" });
 });
 
 
 
-mongoose.connect(process.env.MONGO_URI)
+mongoose.connect(process.env.PROD_MONGO_URI)
   .then(() => console.log('MongoDB connected'))
   .catch(err => console.error(err))
 
