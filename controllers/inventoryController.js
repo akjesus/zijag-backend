@@ -4,7 +4,7 @@ import stream from 'stream';
 
 const getAllInventory = async (req, res)=> {
     try {
-        const inventory = await Inventory.find();
+        const inventory = await Inventory.find().populate('userId', 'name');
         res.status(200).json(inventory);
     } catch (error) {
       res.status(500).json({ message: 'Failed to retrieve inventory', error: error.message });
@@ -16,7 +16,8 @@ const getAllInventory = async (req, res)=> {
 const createInventory = async (req, res) => {
     try {
         const { name, quantity, price } = req.body;
-        const newInventory = new Inventory({ name, quantity, price });
+        const userId = req.userId;
+        const newInventory = new Inventory({ name, quantity, price, userId   });
         await newInventory.save();
         res.status(201).json({ message: 'Inventory item created successfully', inventory: newInventory });
     } catch (error) {

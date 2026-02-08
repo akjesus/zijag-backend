@@ -36,10 +36,11 @@ const getFinancialReport = async (req, res) => {
             const income = await Income.find({ createdAt: { $gte: start, $lte: end } });
             const expenses = await Expenses.find({ createdAt: { $gte: start, $lte: end } });
             const sales = await Sales.find({ createdAt: { $gte: start, $lte: end } });
-            const totalIncome = income.reduce((sum, item) => sum + item.amount, 0) + sales.reduce((sum, sale) => sum + sale.totalAmount, 0);
+            const totalIncome = income.reduce((sum, item) => sum + item.amount, 0) 
+            const totalSales = sales.reduce((sum, sale) => sum + sale.totalAmount, 0);
             const totalExpenses = expenses.reduce((sum, item) => sum + item.amount, 0);
-            const netProfit = totalIncome - totalExpenses;
-            return res.status(200).json({ type: 'Detailed Financial Report', totalIncome, totalExpenses, netProfit, startDate, endDate, income, expenses, sales });
+            const netProfit = totalIncome + totalSales - totalExpenses;
+            return res.status(200).json({ type: 'Detailed Financial Report', totalIncome, totalExpenses, totalSales,netProfit, startDate, endDate, income, expenses, sales });
         }
     }
     
